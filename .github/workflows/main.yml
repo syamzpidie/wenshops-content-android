@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'Wenshops-Content-Android-Project*.zip'
+      - 'Wenshops-Content-Android-Project-v2.zip'
       - '.github/workflows/main.yml'
 
 jobs:
@@ -24,17 +24,20 @@ jobs:
 
       - name: Extract Android project
         run: |
-          unzip -o Wenshops-Content-Android-Project*.zip -d project
-          find project -name '*.zip' -delete
+          mkdir -p project
+          unzip -o Wenshops-Content-Android-Project-v2.zip -d project
+          test -f project/wenshops-content-android/app/build.gradle.kts
 
       - name: Fix Java compatibility
         run: |
           cd project/wenshops-content-android
-          sed -i '/android[[:space:]]*{/a\
-              compileOptions {\
-                  sourceCompatibility = JavaVersion.VERSION_17\
-                  targetCompatibility = JavaVersion.VERSION_17\
-              }' app/build.gradle.kts
+          if ! grep -q 'compileOptions' app/build.gradle.kts; then
+            sed -i '/android[[:space:]]*{/a\
+                compileOptions {\
+                    sourceCompatibility = JavaVersion.VERSION_17\
+                    targetCompatibility = JavaVersion.VERSION_17\
+                }' app/build.gradle.kts
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
