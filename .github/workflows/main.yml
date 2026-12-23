@@ -27,6 +27,15 @@ jobs:
           unzip -o Wenshops-Content-Android-Project*.zip -d project
           find project -name '*.zip' -delete
 
+      - name: Fix Java compatibility
+        run: |
+          cd project/wenshops-content-android
+          sed -i '/android[[:space:]]*{/a\
+              compileOptions {\
+                  sourceCompatibility = JavaVersion.VERSION_17\
+                  targetCompatibility = JavaVersion.VERSION_17\
+              }' app/build.gradle.kts
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
